@@ -1,0 +1,91 @@
+.workout-sessions {
+  background-color: var(--bg-secondary);
+}
+
+.workout-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 3rem;
+  margin-top: 3rem;
+}
+
+@media (min-width: 992px) {
+  .workout-grid {
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+  }
+}
+
+.workout-image-wrapper {
+  position: relative;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: var(--shadow-lg);
+  transition: transform var(--transition-normal);
+}
+
+.workout-image-wrapper:hover {
+  transform: translateY(-5px);
+}
+
+.workout-image {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4/5;
+  object-fit: cover;
+  display: block;
+}
+
+.workout-overlay {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  padding: 2rem;
+  background: linear-gradient(to top, rgba(0,0,0,0.9), transparent);
+}
+
+.workout-overlay h3 {
+  font-size: 2rem;
+  margin-bottom: 0.5rem;
+  color: white;
+}
+
+.workout-overlay p {
+  color: var(--text-secondary);
+}
+
+.bootcamp-features {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.5rem;
+}
+
+@media (min-width: 600px) {
+  .bootcamp-features {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.bootcamp-card {
+  padding: 1.5rem;
+  transition: all var(--transition-normal);
+  border-left: 3px solid transparent;
+}
+
+.bootcamp-card:hover {
+  border-left-color: var(--accent-primary);
+  transform: translateX(5px);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.bootcamp-card h4 {
+  font-size: 1.25rem;
+  margin-bottom: 1rem;
+  color: white;
+}
+
+.bootcamp-card p {
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+}
