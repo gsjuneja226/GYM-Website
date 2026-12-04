@@ -6,15 +6,19 @@ import mongoose from "mongoose";
 import fs from "fs";
 import path from "path";
 import crypto from "crypto";
+import { fileURLToPath } from "url";
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 const app = express();
 const router = express.Router();
 
-config({ path: "./config.env" });
+config({ path: path.resolve(__dirname, "./config.env") });
 
 app.use(
   cors({
-    origin: [process.env.FRONTEND_URL],
+    origin: process.env.FRONTEND_URL ? [process.env.FRONTEND_URL] : true,
     methods: ["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
     allowedHeaders: ["Content-Type", "x-owner-token"],
     credentials: true,
@@ -837,7 +841,17 @@ router.delete("/api/owner/members/:id", requireOwnerAuth, async (req, res) => {
 
 app.use(router);
 
-app.listen(process.env.PORT, () => {
-  console.log(`Server listening at port ${process.env.PORT}`);
+// Serve built React frontend in single-service production deployments
+const frontendDistPath = path.resolve(__dirname, "../frontend/dist");
+if (fs.existsSync(frontendDistPath)) {
+  app.use(express.static(frontendDistPath));
+  app.get("*", (req, res) => {
+    res.sendFile(path.join(frontendDistPath, "index.html"));
+  });
+}
+
+const PORT = process.env.PORT || 4000;
+app.listen(PORT, () => {
+  console.log(`Server listening at port ${PORT}`);
 });
 

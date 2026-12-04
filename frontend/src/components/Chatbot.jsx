@@ -9,6 +9,23 @@ const QUICK_PROMPTS = [
   "How do I calculate my BMI?",
 ];
 
+const BUILTIN_ANSWERS = {
+  "what are your membership plans":
+    "Here are our Elite Edge Fitness membership plans:\n- **Quarterly:** ₹18,000 for 3 months\n- **Half Yearly (Most Popular):** ₹34,000 for 6 months\n- **Yearly:** ₹67,000 for 12 months\n\nAll plans include 24/7 access, premium equipment, a free fitness consultation, lockers, and a 20-day freeze option. Visit the Pricing page to get started!",
+  "which workout is best for fat loss":
+    "For maximum fat loss, we recommend combining **HIIT Bootcamps** (short, intense bursts to burn calories fast) with **Strength & Conditioning** (to preserve and build lean muscle, boosting your metabolism). Check out our Workouts page or talk to our trainers for a tailored routine!",
+  "how do i calculate my bmi":
+    "You can calculate your Body Mass Index right on our **BMI** page! Just enter your **Height (cm)**, **Weight (kg)**, and **Gender**, then click **Calculate BMI** to get your score and personalized fitness category.",
+};
+
+const getBuiltInAnswer = (text) => {
+  const normalized = text
+    .toLowerCase()
+    .trim()
+    .replace(/[?!.]+$/, "");
+  return BUILTIN_ANSWERS[normalized] || null;
+};
+
 const renderFormattedMessage = (text) => {
   if (!text) return null;
   const lines = text.split("\n");
@@ -57,11 +74,18 @@ const Chatbot = () => {
     const updatedHistory = [...messages, { role: "user", text: trimmed }];
     setMessages(updatedHistory);
     setInput("");
+
+    const builtInReply = getBuiltInAnswer(trimmed);
+    if (builtInReply) {
+      setMessages((prev) => [...prev, { role: "model", text: builtInReply }]);
+      return;
+    }
+
     setLoading(true);
 
     try {
       const { data } = await axios.post(
-        `${import.meta.env.VITE_API_URL || "http://localhost:4000"}/api/chat`,
+        `${import.meta.env.VITE_API_URL || (import.meta.env.DEV ? "http://localhost:4000" : "")}/api/chat`,
         {
         message: trimmed,
         history: messages,
