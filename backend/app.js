@@ -207,6 +207,110 @@ const buildDummyMembers = () => {
       amountPaid: 67000,
       notes: "Endurance & mobility coaching.",
     },
+    {
+      name: "Arjun Malhotra",
+      email: "arjun.malhotra@example.com",
+      phone: "+91 98105 44221",
+      plan: "Yearly",
+      tenureMonths: 18,
+      startDate: monthsAgo(5),
+      endDate: addMonthsToDate(monthsAgo(5), 18),
+      trainer: "Vikram Singh",
+      membershipStatus: "active",
+      amountPaid: 98000,
+      notes: "18-month transformation & competition prep.",
+    },
+    {
+      name: "Neha Deshmukh",
+      email: "neha.deshmukh@example.com",
+      phone: "+91 97690 33112",
+      plan: "Half Yearly",
+      tenureMonths: 6,
+      startDate: monthsAgo(1),
+      endDate: addMonthsToDate(monthsAgo(1), 6),
+      trainer: "Ananya Rao",
+      membershipStatus: "active",
+      amountPaid: 34000,
+      notes: "Evening HIIT & core conditioning.",
+    },
+    {
+      name: "Raghavendra Rao",
+      email: "raghav.rao@example.com",
+      phone: "+91 99001 88776",
+      plan: "Quarterly",
+      tenureMonths: 3,
+      startDate: monthsAgo(4),
+      endDate: daysFromNow(-20),
+      trainer: "Rohan Mehta",
+      membershipStatus: "expired",
+      amountPaid: 18000,
+      notes: "Paused after relocation; check back.",
+    },
+    {
+      name: "Tanvi Bansal",
+      email: "tanvi.bansal@example.com",
+      phone: "+91 98711 22990",
+      plan: "Yearly",
+      tenureMonths: 12,
+      startDate: monthsAgo(11, -18),
+      endDate: daysFromNow(12),
+      trainer: "Vikram Singh",
+      membershipStatus: "expiring",
+      amountPaid: 67000,
+      notes: "Eligible for loyalty renewal bonus.",
+    },
+    {
+      name: "Karanveer Gill",
+      email: "karan.gill@example.com",
+      phone: "+91 98220 77441",
+      plan: "Half Yearly",
+      tenureMonths: 6,
+      startDate: monthsAgo(3),
+      endDate: addMonthsToDate(monthsAgo(3), 6),
+      trainer: "Rohan Mehta",
+      membershipStatus: "active",
+      amountPaid: 34000,
+      notes: "Athletic endurance & sprint drills.",
+    },
+    {
+      name: "Ishita Chatterjee",
+      email: "ishita.c@example.com",
+      phone: "+91 98300 66554",
+      plan: "Quarterly",
+      tenureMonths: 3,
+      startDate: monthsAgo(1),
+      endDate: addMonthsToDate(monthsAgo(1), 3),
+      trainer: "Ananya Rao",
+      membershipStatus: "frozen",
+      amountPaid: 18000,
+      notes: "Medical recovery freeze (14 days).",
+    },
+    {
+      name: "Vikramaditya Menon",
+      email: "vikram.menon@example.com",
+      phone: "+91 98400 55119",
+      plan: "Yearly",
+      tenureMonths: 24,
+      startDate: monthsAgo(6),
+      endDate: addMonthsToDate(monthsAgo(6), 24),
+      trainer: "Vikram Singh",
+      membershipStatus: "active",
+      amountPaid: 130000,
+      notes: "VIP 24-month tenure & personal coaching.",
+    },
+    {
+      name: "Zoya Khan",
+      email: "zoya.khan@example.com",
+      phone: "+91 98990 12345",
+      plan: "Half Yearly",
+      tenureMonths: 6,
+      startDate: monthsAgo(5, -25),
+      endDate: daysFromNow(5),
+      trainer: "Rohan Mehta",
+      membershipStatus: "expiring",
+      amountPaid: 34000,
+      notes: "Wants to upgrade to Yearly plan.",
+    },
   ];
 
   return samples.map((m) => ({
@@ -217,6 +321,77 @@ const buildDummyMembers = () => {
     membershipStatus: computeMemberStatus(m.endDate, m.membershipStatus),
     createdAt: m.startDate.toISOString(),
   }));
+};
+
+const buildDummyInquiries = () => {
+  const daysAgo = (days) => {
+    const d = new Date();
+    d.setDate(d.getDate() - days);
+    return d.toISOString();
+  };
+
+  return [
+    {
+      _id: crypto.randomUUID(),
+      name: "Aditya Kulkarni",
+      email: "aditya.k@example.com",
+      currentWeight: 86,
+      goalWeight: 74,
+      message: "Looking for a 6-month fat loss & HIIT program with morning trainer slots.",
+      status: "new",
+      createdAt: daysAgo(1),
+    },
+    {
+      _id: crypto.randomUUID(),
+      name: "Simran Kaur",
+      email: "simran.kaur@example.com",
+      currentWeight: 62,
+      goalWeight: 56,
+      message: "Interested in the Half Yearly membership. Do you offer a trial session?",
+      status: "new",
+      createdAt: daysAgo(2),
+    },
+    {
+      _id: crypto.randomUUID(),
+      name: "Nikhil Reddy",
+      email: "nikhil.reddy@example.com",
+      currentWeight: 70,
+      goalWeight: 78,
+      message: "Want to start lean muscle gain & strength coaching with Vikram Singh.",
+      status: "contacted",
+      createdAt: daysAgo(4),
+    },
+    {
+      _id: crypto.randomUUID(),
+      name: "Pooja Hegde",
+      email: "pooja.h@example.com",
+      currentWeight: 68,
+      goalWeight: 60,
+      message: "Asking about weekend mobility & recovery classes and locker availability.",
+      status: "contacted",
+      createdAt: daysAgo(6),
+    },
+    {
+      _id: crypto.randomUUID(),
+      name: "Harshvardhan Joshi",
+      email: "harsh.joshi@example.com",
+      currentWeight: 92,
+      goalWeight: 80,
+      message: "Joined the Yearly plan after consultation—great facility!",
+      status: "resolved",
+      createdAt: daysAgo(9),
+    },
+    {
+      _id: crypto.randomUUID(),
+      name: "Anjali Mishra",
+      email: "anjali.mishra@example.com",
+      currentWeight: 58,
+      goalWeight: 55,
+      message: "Wanted details on Quarterly pricing and 20-day freeze policy.",
+      status: "resolved",
+      createdAt: daysAgo(12),
+    },
+  ];
 };
 
 let ContactModel;
@@ -265,11 +440,22 @@ if (process.env.MONGO_URI) {
       ContactModel = mongoose.model("Contact", contactSchema);
       MemberModel = mongoose.model("Member", memberSchema);
 
-      const existingCount = await MemberModel.countDocuments();
-      if (existingCount === 0) {
-        const dummyMembers = buildDummyMembers().map(({ _id, ...rest }) => rest);
-        await MemberModel.insertMany(dummyMembers);
-        console.log("Seeded dummy gym members into MongoDB.");
+      const existingMembers = await MemberModel.find({}, "email").lean();
+      const existingMemberEmails = new Set(existingMembers.map((m) => m.email));
+      const newDummyMembers = buildDummyMembers()
+        .filter((m) => !existingMemberEmails.has(m.email))
+        .map(({ _id, ...rest }) => rest);
+
+      if (newDummyMembers.length > 0) {
+        await MemberModel.insertMany(newDummyMembers);
+        console.log(`Seeded ${newDummyMembers.length} dummy gym members into MongoDB.`);
+      }
+
+      const existingInquiriesCount = await ContactModel.countDocuments();
+      if (existingInquiriesCount === 0) {
+        const dummyInquiries = buildDummyInquiries().map(({ _id, ...rest }) => rest);
+        await ContactModel.insertMany(dummyInquiries);
+        console.log(`Seeded ${dummyInquiries.length} dummy inquiries into MongoDB.`);
       }
     })
     .catch((err) => {
@@ -284,13 +470,22 @@ const submissionsFilePath = path.resolve("./submissions.json");
 
 const readLocalSubmissions = () => {
   try {
-    if (!fs.existsSync(submissionsFilePath)) return [];
+    if (!fs.existsSync(submissionsFilePath)) {
+      const seeded = buildDummyInquiries();
+      fs.writeFileSync(submissionsFilePath, JSON.stringify(seeded, null, 2), "utf-8");
+      return seeded;
+    }
     const fileData = fs.readFileSync(submissionsFilePath, "utf-8");
     const parsed = JSON.parse(fileData);
-    return Array.isArray(parsed) ? parsed : [];
+    if (!Array.isArray(parsed) || parsed.length === 0) {
+      const seeded = buildDummyInquiries();
+      fs.writeFileSync(submissionsFilePath, JSON.stringify(seeded, null, 2), "utf-8");
+      return seeded;
+    }
+    return parsed;
   } catch (err) {
     console.error("Error reading submissions.json:", err.message);
-    return [];
+    return buildDummyInquiries();
   }
 };
 
