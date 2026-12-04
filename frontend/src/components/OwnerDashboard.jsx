@@ -21,6 +21,10 @@ import {
   Edit3,
   ArrowRightCircle,
   X,
+  Download,
+  Mail,
+  Copy,
+  Dumbbell,
 } from "lucide-react";
 import "./OwnerDashboard.css";
 
@@ -80,6 +84,8 @@ const OwnerDashboard = () => {
   const [memberSearch, setMemberSearch] = useState("");
   const [memberStatusFilter, setMemberStatusFilter] = useState("all");
   const [memberPlanFilter, setMemberPlanFilter] = useState("all");
+  const [memberTrainerFilter, setMemberTrainerFilter] = useState("all");
+  const [memberSort, setMemberSort] = useState("newest");
   const [showMemberModal, setShowMemberModal] = useState(false);
   const [editingMemberId, setEditingMemberId] = useState(null);
   const [memberForm, setMemberForm] = useState(emptyMemberForm);
@@ -295,6 +301,66 @@ const OwnerDashboard = () => {
     }
   };
 
+  const handleCopyEmail = (email) => {
+    if (!email) return;
+    navigator.clipboard?.writeText(email);
+    toast.success(`Copied ${email}`);
+  };
+
+  const exportToCsv = (filename, headers, rows) => {
+    const escapeCell = (val) => `"${String(val ?? "").replace(/"/g, '""')}"`;
+    const csvContent = [
+      headers.map(escapeCell).join(","),
+      ...rows.map((row) => row.map(escapeCell).join(",")),
+    ].join("\n");
+
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.setAttribute("download", filename);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+    toast.success(`Exported ${filename}`);
+  };
+
+  const handleExportMembers = () => {
+    exportToCsv(
+      "elite-edge-members.csv",
+      ["Name", "Email", "Phone", "Plan", "Tenure (Months)", "Start Date", "End Date", "Trainer", "Status", "Amount Paid (INR)"],
+      filteredMembers.map((m) => [
+        m.name,
+        m.email,
+        m.phone || "",
+        m.plan,
+        m.tenureMonths,
+        m.startDate ? new Date(m.startDate).toLocaleDateString() : "",
+        m.endDate ? new Date(m.endDate).toLocaleDateString() : "",
+        m.trainer || "Unassigned",
+        m.membershipStatus,
+        m.amountPaid ?? 0,
+      ])
+    );
+  };
+
+  const handleExportInquiries = () => {
+    exportToCsv(
+      "elite-edge-inquiries.csv",
+      ["Name", "Email", "Current Weight (kg)", "Goal Weight (kg)", "Status", "Date", "Message"],
+      filteredInquiries.map((i) => [
+        i.name,
+        i.email,
+        i.currentWeight ?? "",
+        i.goalWeight ?? "",
+        i.status || "new",
+        i.createdAt ? new Date(i.createdAt).toLocaleDateString() : "",
+        i.message,
+      ])
+    );
+  };
+
   if (!token) {
     return (
       <section className="section owner-section">
@@ -351,20 +417,35 @@ const OwnerDashboard = () => {
     count: members.filter((m) => m.trainer === trainer).length,
   }));
 
-  // Filtered Lists
-  const filteredMembers = members.filter((m) => {
-    const matchesStatus =
-      memberStatusFilter === "all" || m.membershipStatus === memberStatusFilter;
-    const matchesPlan = memberPlanFilter === "all" || m.plan === memberPlanFilter;
-    const q = memberSearch.toLowerCase();
-    const matchesSearch =
-      !q ||
-      m.name?.toLowerCase().includes(q) ||
-      m.email?.toLowerCase().includes(q) ||
-      m.phone?.toLowerCase().includes(q) ||
-      m.trainer?.toLowerCase().includes(q);
-    return matchesStatus && matchesPlan && matchesSearch;
-  });
+  // Filtered & Sorted Lists
+  const filteredMembers = members
+    .filter((m) => {
+      const matchesStatus =
+        memberStatusFilter === "all" || m.membershipStatus === memberStatusFilter;
+      const matchesPlan = memberPlanFilter === "all" || m.plan === memberPlanFilter;
+      const matchesTrainer =
+        memberTrainerFilter === "all" || (m.trainer || "Unassigned") === memberTrainerFilter;
+      const q = memberSearch.toLowerCase();
+      const matchesSearch =
+        !q ||
+        m.name?.toLowerCase().includes(q) ||
+        m.email?.toLowerCase().includes(q) ||
+        m.phone?.toLowerCase().includes(q) ||
+        m.trainer?.toLowerCase().includes(q);
+      return matchesStatus && matchesPlan && matchesTrainer && matchesSearch;
+    })
+    .sort((a, b) => {
+      if (memberSort === "expiring") {
+        return new Date(a.endDate) - new Date(b.endDate);
+      }
+      if (memberSort === "tenure") {
+        return Number(b.tenureMonths || 0) - Number(a.tenureMonths || 0);
+      }
+      if (memberSort === "revenue") {
+        return Number(b.amountPaid || 0) - Number(a.amountPaid || 0);
+      }
+      return new Date(b.createdAt || b.startDate) - new Date(a.createdAt || a.startDate);
+    });
 
   const filteredInquiries = inquiries.filter((item) => {
     const itemStatus = item.status || "new";
@@ -433,6 +514,13 @@ const OwnerDashboard = () => {
             onClick={() => setActiveTab("members")}
           >
             Members & Tenure ({totalMembers})
+          </button>
+          <button
+            type="button"
+            className={`owner-tab ${activeTab === "trainers" ? "active" : ""}`}
+            onClick={() => setActiveTab("trainers")}
+          >
+            Trainers ({TRAINER_OPTIONS.length - 1})
           </button>
           <button
             type="button"
@@ -634,6 +722,38 @@ const OwnerDashboard = () => {
                 <option value="Half Yearly">Half Yearly</option>
                 <option value="Yearly">Yearly</option>
               </select>
+              <select
+                className="status-select"
+                value={memberTrainerFilter}
+                onChange={(e) => setMemberTrainerFilter(e.target.value)}
+                aria-label="Filter by trainer"
+              >
+                <option value="all">All Trainers</option>
+                {TRAINER_OPTIONS.map((t) => (
+                  <option key={t} value={t}>
+                    {t}
+                  </option>
+                ))}
+              </select>
+              <select
+                className="status-select"
+                value={memberSort}
+                onChange={(e) => setMemberSort(e.target.value)}
+                aria-label="Sort members"
+              >
+                <option value="newest">Sort: Newest</option>
+                <option value="expiring">Sort: Expiring Soonest</option>
+                <option value="tenure">Sort: Longest Tenure</option>
+                <option value="revenue">Sort: Highest Paid</option>
+              </select>
+              <button
+                type="button"
+                className="action-icon-btn"
+                onClick={handleExportMembers}
+                title="Export filtered members to CSV"
+              >
+                <Download size={15} /> Export CSV
+              </button>
             </div>
 
             {loading ? (
@@ -750,6 +870,21 @@ const OwnerDashboard = () => {
                           >
                             <Edit3 size={14} /> Edit
                           </button>
+                          <a
+                            href={`mailto:${member.email}?subject=Elite%20Edge%20Fitness%20Membership`}
+                            className="action-icon-btn"
+                            title={`Email ${member.name}`}
+                          >
+                            <Mail size={14} />
+                          </a>
+                          <button
+                            type="button"
+                            className="action-icon-btn"
+                            onClick={() => handleCopyEmail(member.email)}
+                            title="Copy email"
+                          >
+                            <Copy size={14} />
+                          </button>
                         </div>
 
                         <button
@@ -769,7 +904,78 @@ const OwnerDashboard = () => {
           </div>
         )}
 
-        {/* TAB 3: INQUIRIES & LEADS */}
+        {/* TAB 3: TRAINERS */}
+        {activeTab === "trainers" && (
+          <div className="trainers-grid">
+            {TRAINER_OPTIONS.filter((t) => t !== "Unassigned").map((trainer) => {
+              const assigned = members.filter((m) => m.trainer === trainer);
+              const activeCount = assigned.filter((m) => m.membershipStatus === "active").length;
+              const attentionCount = assigned.filter(
+                (m) => m.membershipStatus === "expiring" || m.membershipStatus === "expired"
+              ).length;
+              const trainerRevenue = assigned.reduce(
+                (sum, m) => sum + Number(m.amountPaid || 0),
+                0
+              );
+              const trainerAvgTenure = assigned.length
+                ? (
+                    assigned.reduce((sum, m) => sum + Number(m.tenureMonths || 0), 0) /
+                    assigned.length
+                  ).toFixed(1)
+                : 0;
+
+              return (
+                <div key={trainer} className="trainer-card glass-card">
+                  <div className="trainer-card-header">
+                    <div className="stat-icon new">
+                      <Dumbbell size={22} />
+                    </div>
+                    <div>
+                      <h4>{trainer}</h4>
+                      <span className="inquiry-email">Elite Edge Coach</span>
+                    </div>
+                  </div>
+
+                  <div className="member-meta-grid">
+                    <div>
+                      <span className="meta-label">Assigned Members</span>
+                      <strong>{assigned.length}</strong>
+                    </div>
+                    <div>
+                      <span className="meta-label">Active / Attention</span>
+                      <strong>
+                        {activeCount} / {attentionCount}
+                      </strong>
+                    </div>
+                    <div>
+                      <span className="meta-label">Revenue Managed</span>
+                      <strong>₹{trainerRevenue.toLocaleString()}</strong>
+                    </div>
+                    <div>
+                      <span className="meta-label">Avg Tenure</span>
+                      <strong>{trainerAvgTenure} mo</strong>
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    className="btn btn-outline w-100 owner-btn"
+                    onClick={() => {
+                      setMemberTrainerFilter(trainer);
+                      setMemberStatusFilter("all");
+                      setMemberPlanFilter("all");
+                      setActiveTab("members");
+                    }}
+                  >
+                    View {trainer.split(" ")[0]}'s Members
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        )}
+
+        {/* TAB 4: INQUIRIES & LEADS */}
         {activeTab === "inquiries" && (
           <div>
             <div className="owner-controls glass-card">
@@ -794,6 +1000,14 @@ const OwnerDashboard = () => {
                   </button>
                 ))}
               </div>
+              <button
+                type="button"
+                className="action-icon-btn"
+                onClick={handleExportInquiries}
+                title="Export filtered inquiries to CSV"
+              >
+                <Download size={15} /> Export CSV
+              </button>
             </div>
 
             {loading ? (
@@ -861,6 +1075,23 @@ const OwnerDashboard = () => {
                             onClick={() => handleConvertInquiry(item)}
                           >
                             <ArrowRightCircle size={15} /> Convert to Member
+                          </button>
+
+                          <a
+                            href={`mailto:${item.email}?subject=Re:%20Elite%20Edge%20Fitness%20Inquiry`}
+                            className="action-icon-btn"
+                            title={`Email ${item.name}`}
+                          >
+                            <Mail size={14} /> Email
+                          </a>
+
+                          <button
+                            type="button"
+                            className="action-icon-btn"
+                            onClick={() => handleCopyEmail(item.email)}
+                            title="Copy email"
+                          >
+                            <Copy size={14} />
                           </button>
                         </div>
 

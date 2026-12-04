@@ -57,7 +57,7 @@ const Chatbot = () => {
   const [messages, setMessages] = useState([
     {
       role: "model",
-      text: "Hey! I'm Elite Edge AI Coach powered by Google AI Studio. Ask me about membership plans, workouts, or fitness goals!",
+      text: "Hey! I'm Elite Edge AI Coach. Ask me about membership plans, workouts, or fitness goals!",
     },
   ]);
 
@@ -122,7 +122,7 @@ const Chatbot = () => {
               <div>
                 <h4>Elite Edge AI Coach</h4>
                 <span className="chatbot-badge">
-                  <Sparkles size={12} /> Google AI Studio
+                  <Sparkles size={12} /> AI Fitness Assistant
                 </span>
               </div>
             </div>
