@@ -1,5 +1,6 @@
 import { Check } from "lucide-react";
 import React from "react";
+import { Link } from "react-router-dom";
 import "./Pricing.css";
 
 const Pricing = () => {
@@ -53,9 +54,9 @@ const Pricing = () => {
                   <li><Check className="feature-icon" /> 20 Days Freezing Option</li>
                 </ul>
                 
-                <a href="#contact" className={`btn ${element.recommended ? 'btn-primary' : 'btn-outline'} w-100`}>
+                <Link to="/contact" className={`btn ${element.recommended ? 'btn-primary' : 'btn-outline'} w-100`}>
                   Join Now
-                </a>
+                </Link>
               </div>
             );
           })}

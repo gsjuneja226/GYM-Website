@@ -1,8 +1,23 @@
-# React + Vite
+# Elite Edge — Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+This is the **React + Vite** frontend for the Elite Edge Gym website.
 
-Currently, two official plugins are available:
+For full project documentation, setup instructions, and architecture details, see the [root README](../README.md).
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## Quick Start
+
+```bash
+npm install
+npm run dev
+```
+
+The dev server starts on **http://localhost:5173** with hot module replacement enabled.
+
+## Scripts
+
+| Command | Description |
+|---|---|
+| `npm run dev` | Start Vite dev server with HMR |
+| `npm run build` | Create optimized production build |
+| `npm run preview` | Preview the production build locally |
+| `npm run lint` | Run ESLint on all JS/JSX files |

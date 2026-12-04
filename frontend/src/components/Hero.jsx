@@ -1,4 +1,5 @@
 import React from "react";
+import { Link } from "react-router-dom";
 import "./Hero.css";
 
 const Hero = () => {
@@ -15,8 +16,8 @@ const Hero = () => {
             Join the most elite fitness community. State-of-the-art equipment, expert trainers, and a relentless pursuit of excellence.
           </p>
           <div className="hero-buttons">
-            <a href="#pricing" className="btn btn-primary">Start Your Journey</a>
-            <a href="#workout-sessions" className="btn btn-outline">Discover Workouts</a>
+            <Link to="/pricing" className="btn btn-primary">Start Your Journey</Link>
+            <Link to="/workouts" className="btn btn-outline">Discover Workouts</Link>
           </div>
         </div>
         <div className="hero-stats glass-card">

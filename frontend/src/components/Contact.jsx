@@ -17,7 +17,7 @@ const Contact = () => {
     setLoading(true);
     try {
       const { data } = await axios.post(
-        "http://localhost:4000/send/mail",
+        `${import.meta.env.VITE_API_URL || "http://localhost:4000"}/send/mail`,
         {
           name,
           email,

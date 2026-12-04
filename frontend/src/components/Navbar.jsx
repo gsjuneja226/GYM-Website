@@ -1,35 +1,56 @@
 import React, { useState, useEffect } from "react";
+import { Link, NavLink, useLocation } from "react-router-dom";
+import { Menu, X } from "lucide-react";
 import "./Navbar.css";
 
 const Navbar = () => {
   const [scrolled, setScrolled] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const { pathname } = useLocation();
+  const isSubpage = pathname !== "/";
 
   useEffect(() => {
     const handleScroll = () => {
-      if (window.scrollY > 50) {
-        setScrolled(true);
-      } else {
-        setScrolled(false);
-      }
+      setScrolled(window.scrollY > 50);
     };
 
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [pathname]);
+
   return (
-    <nav className={`navbar ${scrolled ? "scrolled glass-card" : ""}`}>
+    <nav className={`navbar ${scrolled || isSubpage || menuOpen ? "scrolled glass-card" : ""}`}>
       <div className="container nav-container">
-        <a href="#" className="nav-brand">
+        <Link to="/" className="nav-brand">
           ELITE<span className="highlight">EDGE</span>
-        </a>
-        <ul className="nav-links">
-          <li><a href="#hero">Home</a></li>
-          <li><a href="#workout-sessions">Workouts</a></li>
-          <li><a href="#pricing">Pricing</a></li>
-          <li><a href="#contact">Contact</a></li>
+        </Link>
+
+        <ul className={`nav-links ${menuOpen ? "open" : ""}`}>
+          <li><NavLink to="/" end>Home</NavLink></li>
+          <li><NavLink to="/workouts">Workouts</NavLink></li>
+          <li><NavLink to="/gallery">Gallery</NavLink></li>
+          <li><NavLink to="/pricing">Pricing</NavLink></li>
+          <li><NavLink to="/bmi">BMI</NavLink></li>
+          <li><NavLink to="/contact">Contact</NavLink></li>
+          <li><NavLink to="/owner">Owner</NavLink></li>
         </ul>
-        <a href="#pricing" className="btn btn-primary nav-btn">Join Now</a>
+
+        <div className="nav-actions">
+          <Link to="/pricing" className="btn btn-primary nav-btn">Join Now</Link>
+          <button
+            type="button"
+            className="nav-toggle"
+            aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
+            aria-expanded={menuOpen}
+            onClick={() => setMenuOpen((prev) => !prev)}
+          >
+            {menuOpen ? <X size={24} /> : <Menu size={24} />}
+          </button>
+        </div>
       </div>
     </nav>
   );
